@@ -195,7 +195,6 @@ repository.
 | `hwprobe/` | a test disk that measures device behaviour on a real 7300 |
 | `tools/misterdeploy/` | helpers for the MiSTer Remote |
 | `docs/` | design notes: the CPU and machine plans, the sound path, and everything the machine leaves out (`MacPPC7300_stubs.md`) |
-| `romdisasm/` | annotated disassemblies of the 7300 and 7600 ROMs, compressed |
 
 ## Thanks
 
