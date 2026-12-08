@@ -75,7 +75,7 @@ the device reads as zero and writes are ignored.
 
 The microcontroller itself: a 68HC05E1 (`MacPPC7300_hc05`, every instruction
 and its cycle count checked against MAME's 6805 core) running Apple's
-firmware 341S0060, Cuda 2.40, from MAME's dump (`rtl/machine/cuda/`), on
+firmware 341S0060, Cuda 2.40, from MAME's dump (`rtl/machine/MacPPC7300_cudarom.sv`), on
 its 2,097,152 Hz bus. What is left out around it:
 
 | What | The stub | The real thing | Will need it |

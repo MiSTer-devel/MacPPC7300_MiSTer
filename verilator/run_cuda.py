@@ -7,7 +7,8 @@ test it alone, in lockstep with MAME's 6805 core.
 The bench (cuda_main.cpp) is a VIA and a host around Cuda: a cold start
 until Cuda releases the CPU's reset, the host's sync, then a script of
 packets whose replies are checked. Every instruction is compared with MAME's
-6805 core (verilator/hc05ref). Options are passed to cuda_tb, e.g.
+6805 core (verilator/hc05ref), which runs the firmware extracted from
+MacPPC7300_cudarom.sv (cudarom.py). Options are passed to cuda_tb, e.g.
 --seconds 6, --trace-from 0 --trace-count 50, --no-lockstep.
 
 Runs from Windows (through WSL) or directly under Linux.
@@ -16,6 +17,8 @@ Runs from Windows (through WSL) or directly under Linux.
 import os
 import subprocess
 import sys
+
+import cudarom
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -40,7 +43,14 @@ def main():
     lockstep = "--no-lockstep" not in args
     args = [a for a in args if a != "--no-lockstep"]
     if lockstep:
-        args = ["--lockstep", "--rom", os.path.join(HERE, "..", "rtl", "machine", "cuda", "341s0060.bin")] + args
+        # the reference's copy of the firmware, from the RTL's
+        rom = os.path.join(tmp, "341s0060.bin")
+        try:
+            cudarom.extract(rom)
+        except ValueError as e:
+            print(e)
+            return 1
+        args = ["--lockstep", "--rom", rom] + args
 
     r = run(["make", "-s", "-C", os.path.join(HERE, "hc05ref"), "BUILD=" + refdir])
     if r.returncode:

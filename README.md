@@ -186,9 +186,9 @@ repository.
 | `MacPPC7300.sv`, `.qsf`, `.sdc`, `files.qip` | the core's top level and Quartus project |
 | `rtl/DSPPC604/` | the CPU |
 | `rtl/machine/` | the 7300's logic board, devices and SDRAM controller |
-| `rtl/machine/cuda/` | Cuda's firmware, Apple's 341S0060 |
+| `rtl/machine/MacPPC7300_cudarom.sv` | Cuda's firmware, Apple's 341S0060 |
 | `sys/` | the MiSTer framework, unmodified |
-| `releases/` | the bitstreams and the 7300 ROM |
+| `releases/` | the bitstreams |
 | `syn/` | `build.py`, `check.py`, and `mister.py` for working with a MiSTer over the network |
 | `verilator/` | the simulation benches and reference models |
 | `ppctest/` | builds a test disk for a real PowerPC Mac and decodes its results; `ppctest/runs/` holds the golden 604 results |
@@ -207,6 +207,6 @@ SDRAM controller; and the MiSTer framework.
 
 ## License
 
-GPL-2.0-or-later, as the MiSTer framework. `rtl/machine/cuda/341s0060.bin`
-(and the ROM module generated from it) is Apple's Cuda firmware as MAME's
-romset has it; it is not covered by that license.
+GPL-2.0-or-later, as the MiSTer framework. The data in
+`rtl/machine/MacPPC7300_cudarom.sv` is Apple's Cuda firmware as MAME's romset
+has it; it is not covered by that license.
