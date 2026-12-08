@@ -58,7 +58,6 @@ hwprobe/FROM_CARD/
 hwprobe/runs/
 *.hda
 *.rom
-!releases/boot0.rom
 
 # work-in-progress notes stay local
 RESUME_*.md

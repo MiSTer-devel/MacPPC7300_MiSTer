@@ -27,8 +27,8 @@ OSD settings.
 1. Copy the `.rbf` to `/media/fat/_Computer/` (or `_Unstable/`) on the SD
    card.
 2. Copy a Power Macintosh 7300 ROM image (4 MB, version `077D.34F2`) to
-   `/media/fat/games/MacPPC7300/boot0.rom`. `releases/boot0.rom` is that
-   ROM. A 7600 ROM (`077D.28F2`) works too.
+   `/media/fat/games/MacPPC7300/boot0.rom`. The ROM is not included here.
+   A 7600 ROM (`077D.28F2`) works too.
 3. Put a hard disk image (`.hda` or `.vhd` with an Apple partition map, as
    BlueSCSI uses) in `/media/fat/games/MacPPC7300/` and mount it from the
    OSD as "Pri. disk (ID 0)". A second disk can go on ID 1.
@@ -209,5 +209,4 @@ SDRAM controller; and the MiSTer framework.
 
 GPL-2.0-or-later, as the MiSTer framework. `rtl/machine/cuda/341s0060.bin`
 (and the ROM module generated from it) is Apple's Cuda firmware as MAME's
-romset has it, and `releases/boot0.rom` is Apple's ROM; neither is covered
-by that license.
+romset has it; it is not covered by that license.
