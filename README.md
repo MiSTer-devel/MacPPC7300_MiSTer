@@ -1,108 +1,134 @@
-# MacPPC7300 for MiSTer
+# Power Macintosh 7300 for MiSTer
 
-A Power Macintosh 7300 for the [MiSTer](https://github.com/MiSTer-devel)
-FPGA platform (DE10-Nano). It runs Apple's own ROM, Mac OS 7.5.3 through
-9.1, and PowerPC Linux.
+The Apple Power Macintosh 7300, a PowerPC 604 Macintosh from 1997, on the MiSTer. It runs Apple's own ROM, Mac OS
+7.5.3 to 9.1 and Debian Linux.
 
-The CPU is the core's own PowerPC 604-compatible processor (`DSPPC604`),
-checked instruction by instruction against a real 604. Around it is the
-7300's logic board: Hammerhead, Bandit, Grand Central, the Control video,
-MESH SCSI, the MACE Ethernet, AWACS sound, the SWIM3 floppy controller, and
-Cuda, a 68HC05 running Apple's original firmware.
+## Hardware
 
-## Which file
-
-The bitstreams are in [`releases/`](releases/):
-
-| File | CPU clock |
+| Part | In the core |
 |---|---|
-| `MacPPC7300_OC_20261113.rbf` | 100 MHz, about 40 % faster. Works on the DE10-Nano, MiSTer Pi and SuperStation. |
-| `MacPPC7300_20261113.rbf` | 70 MHz, the speed the design is timed for. Use it on other hardware, or if the 100 MHz file gives a black screen, a grey screen or a crash at "Welcome to Mac OS". |
+| CPU | PowerPC 604 compatible, 70 or 100 MHz, with FPU and MMU |
+| CPU caches | 64 KB instruction, 16 KB data (a real 604 has 16 KB of each) |
+| L2 cache | 128 KB (a real 7300 has 256 KB) |
+| Memory | 6, 16, 28, 60 or 124 MB, depending on the SDRAM module |
+| Chipset | Hammerhead (memory), Bandit (PCI), Grand Central (I/O, DMA, interrupts) |
+| Video | Apple's built-in Control video, 4 MB of VRAM, up to 1152 x 870, 256 colours to millions |
+| SCSI | MESH: two hard disks (IDs 0 and 1) and a CD-ROM (ID 3) with CD audio |
+| Floppy | SWIM3, one drive, read only: 400K, 800K and 1440K images |
+| Network | MACE Ethernet, bridged to the MiSTer's network |
+| Sound | AWACS, 16-bit stereo output; input from the MiSTer's audio-in jack |
+| Serial | the modem port, on the MiSTer's UART |
+| Keyboard, mouse, clock, power | Cuda, a 68HC05 running Apple's firmware. The clock is set from the MiSTer's |
 
-Both are the same machine and share the same `games/MacPPC7300/` folder and
-OSD settings.
+The CPU's arithmetic is checked against results recorded on a real 604.
 
-## Installing
+## Software
 
-1. Copy the `.rbf` to `/media/fat/_Computer/` (or `_Unstable/`) on the SD
-   card.
-2. Copy a Power Macintosh 7300 ROM image (4 MB, version `077D.34F2`) to
-   `/media/fat/games/MacPPC7300/boot0.rom`. The ROM is not included here.
-   A 7600 ROM (`077D.28F2`) works too.
-3. Put a hard disk image (`.hda` or `.vhd` with an Apple partition map, as
-   BlueSCSI uses) in `/media/fat/games/MacPPC7300/` and mount it from the
-   OSD as "Pri. disk (ID 0)". A second disk can go on ID 1.
-4. Optional: create an empty 8 KB file, for example
-   `games/MacPPC7300/MacPPC7300.nvr`, and mount it under Advanced >
-   "NVRAM image". Open Firmware's settings and Mac OS's startup disk are
-   then kept between sessions.
+Each system was started from a disk image with it already installed.
 
-The CD-ROM drive, Ethernet and file sharing need a MiSTer Main with
-MacPPC7300 support (merged into the official Main as MiSTer-devel/Main_MiSTer
-#1350); update your MiSTer if they are missing. With an older Main the core
-still runs, without those three.
+| Operating system | What works |
+|---|---|
+| Mac OS 7.5.3 | boot from disk, Shut Down |
+| Mac OS 7.6.1 | boot from disk, Shut Down, sound, CD-ROM, CD audio, floppies, Ethernet, file sharing with the MiSTer |
+| Mac OS 8.5 | boot from disk, Shut Down |
+| Mac OS 8.6 | boot from disk |
+| Mac OS 9.1 | boot from disk, Shut Down, Ethernet, PPP |
+| Debian 7.11 (PowerPC) | boot from disk through BootX, text console, graphical login, Ethernet. Needs 124 MB |
 
-## What works
+These tests were done with the October 2026 builds. The current files (2026-11-13) add audio input and were only
+checked by starting Mac OS to the Finder.
 
-- **Mac OS 7.5.3, 7.6.1, 8.5, 8.6 and 9.1** boot to the Finder and shut down.
-- **Debian 7.11 PowerPC** boots through BootX to its console and graphical
-  login. It needs 124 MB of RAM, so a 128 MB SDRAM board. In BootX's
-  options, turn "Force SCSI ON" off.
-- **Video**: Apple's 16-inch (832 x 624, the default), 13-inch (640 x 480)
-  and 12-inch (512 x 384) monitors. A 17-inch Multiscan (up to 1024 x 768),
-  the 21-inch (1152 x 870) and a 20-inch Multiscan (up to 1152 x 870) are
-  also offered. 256 colours, thousands and millions. Pick the monitor on the
-  OSD's Video page; a Multiscan's resolutions are switched in Mac OS's
-  Monitors control panel.
-- **Sound**: the startup chime and Mac OS's sounds, through AWACS.
-- **Hard disks**: two SCSI disks (IDs 0 and 1), read and write.
-- **CD-ROM** (SCSI ID 3): ISO, Toast, CUE/BIN and CHD images. Data discs
-  mount on the desktop and audio tracks play.
-- **Floppy disks**: 400K, 800K, 720K and 1440K images, raw or DiskCopy 4.2.
-  Read only.
-- **Ethernet**: the Mac gets its own address on your network by DHCP.
-  Choose the interface under "Network interface" (eth0 for the cable),
-  then "Apply and reset".
-- **File sharing with the MiSTer**: files in `games/MacPPC7300/shared/`
-  can be copied in and out with the BlueSCSI Toolbox's "SD Transfer" app.
-- **Serial port**: the modem port is the MiSTer's UART. Use it for PPP to
-  the MiSTer (Mac OS Remote Access with "Null Modem 115200", the OSD's
-  UART set to PPP at 115,200), for Open Firmware's console, or for MIDI to
-  an MT32-pi (the OSD's UART set to MIDI).
-- **Keyboard and mouse** as ADB devices, and the ADB game controllers Gravis
-  MouseStick II, Firebird, Gravis GamePad and SideWinder 3D Pro from a
-  MiSTer joystick (OSD Input page).
-- **Clock**: Mac OS's clock is set from the MiSTer's at every start.
-- **Power**: Shut Down turns the machine off (black screen). The keyboard's
-  power key, or "Apply and reset", starts it again.
-- **Memory**: 28 MB (any SDRAM board), 60 MB (64 MB board or larger) or
-  124 MB (128 MB board); also 6 and 16 MB.
-- **Cache**: a 128 KB L2 cache, on by default (OSD Machine page).
+## What doesn't work
 
-## What does not work (yet)
+- Floppy disks can't be written. They show as locked.
+- No PCI cards and no external SCSI bus.
+- The printer port isn't connected to anything, so there is no LocalTalk.
+- Audio input is distorted with a source plugged straight into the jack: the MiSTer's ADC can't read the negative half
+  of the signal. Keep the volume low, because a full line level can exceed the ADC's ratings.
+  `docs/MacPPC7300_sound.md` has a circuit that should fix it, but it is untested.
+- 1280 x 960 and 1280 x 1024 are listed for the 20-inch Multiscan but don't work.
+- The L2 cache works, but Apple System Profiler doesn't show it.
+- The BlueSCSI CD changer app doesn't find the changer.
+- With an NVRAM image mounted, the startup chime may play twice when the core loads.
 
-- Writing to floppy disks. They show as locked.
-- Sound input records, but distorted, from a source plugged straight into
-  the jack. The OSD's Audio page has "Audio input" (Off, Mono, Stereo): the
-  ADC add-on's or the I/O board's audio-in jack (the DE10-nano's ADC,
-  channels 0 and 1) as the Mac's sound input, whichever source Mac OS
-  selects. Off records silence. The jack is wired straight to an ADC that
-  reads 0 to 4.096 V only, so the negative half of a line signal is lost
-  (the MiSTer wiki says the same of this input: enough for tape, not for
-  audio). A clean recording needs a capacitor and two resistors a channel
-  between the source and the jack, which lift the signal to the middle of
-  that range: [docs/MacPPC7300_sound.md](docs/MacPPC7300_sound.md), "The
-  audio-in jack". Keep the source's volume low without them: a full line
-  level swings further below ground than the ADC's pins are rated for.
-- The printer port has no line, so there's no LocalTalk network or printer
-  on it.
-- No external SCSI bus and no PCI cards.
-- The BlueSCSI Toolbox's CD changer app does not find the changer.
-- Mac OS lists 1280 x 960 and 1280 x 1024 for the 20-inch Multiscan but
-  stays in its current mode.
-- Apple System Profiler does not show the L2 cache. It is there and works.
-- The 100 MHz build may not run on boards other than the DE10-Nano, MiSTer
-  Pi and SuperStation; use the 70 MHz build there.
+## What's not tested
+
+- Installing an operating system from its CD.
+- Shut Down on Mac OS 8.6.
+- MIDI, including the MT32-pi.
+- Games with the ADB controllers. Mac OS 7.6.1 finds the GamePad and the MouseStick II.
+- 720K floppies.
+- Toast and CHD images. ISO and CUE/BIN are tested.
+- Sound under Linux.
+- The current 100 MHz file on anything but a SuperStation.
+
+## Downloads
+
+In `releases/`:
+
+| File | What it is |
+|---|---|
+| `MacPPC7300_<date>.rbf` | the core, CPU at 70 MHz. Use this one if unsure |
+| `MacPPC7300_OC_<date>.rbf` | the same core, CPU at 100 MHz (see below) |
+
+The core also needs Apple's ROM, which is not included here:
+
+| File | What it is |
+|---|---|
+| `boot0.rom` | the 4 MB Power Macintosh 7300 ROM, version `077D.34F2` |
+
+## Setting up
+
+1. Copy one of the cores to `_Computer/` (or `_Unstable/`) on the SD card.
+2. Copy your `boot0.rom` to `games/MacPPC7300/`.
+3. Put disk images (`.hda` or `.vhd`), CD images and floppy images in `games/MacPPC7300/`. A hard disk image must be
+   of the whole disk, with an Apple partition map, as BlueSCSI uses.
+4. Start the core, choose the disk under Pri. disk (ID 0) and set Memory. 124 MB needs a 128 MB SDRAM module, 60 MB
+   needs 64 MB or more.
+5. Apply and reset.
+
+The CD-ROM drive, Ethernet and file sharing need MiSTer's main program from 2026-10-10 or later. Run your updater if
+they are missing.
+
+To keep Open Firmware's and Mac OS's settings (the NVRAM), make an empty 8 KB file, on a PC or on the MiSTer over
+ssh, and choose it under Advanced > NVRAM image:
+
+```bash
+dd if=/dev/zero of=MacPPC7300.nvr bs=1024 count=8
+```
+
+Shut down from Mac OS before loading another core or switching the MiSTer off. Otherwise you can lose data that has
+not reached the SD card.
+
+## CPU speed
+
+A real 604 can start up to four instructions per clock. This core mostly runs them one at a time, so it is slower than
+a real 7300 on most work. Speedometer 4.02 on Mac OS 7.6.1 (the core's numbers are from the 2026-10-15 build):
+
+| | 70 MHz | 100 MHz | Real 7300/120 |
+|---|---|---|---|
+| CPU (Quadra 605 = 1) | 3.82 | 5.48 | 7.80 |
+| FPU (Quadra 650 = 1) | 5.40 | 7.80 | 14.33 |
+| Math | 257 | 370 | 320 |
+
+Both files run the FPGA beyond its rated timing, the 100 MHz one by a lot. Whether a 100 MHz build starts depends on
+the build and the board. The current one was tested on a SuperStation. If you get a black screen, a grey screen or a crash while
+Mac OS starts, use the 70 MHz file.
+
+## Ethernet, PPP and file sharing
+
+- **Ethernet:** set Network interface to eth0 (it is None by default), then Apply and reset. In Mac OS's TCP/IP
+  control panel choose Ethernet and Using DHCP Server.
+- **PPP:** set the OSD's UART to PPP at 115200. In Mac OS's Remote Access choose the modem "Null Modem 115200". Tested
+  with Mac OS 9.1.
+- **File sharing:** put files in `games/MacPPC7300/shared/` and copy them in and out with the BlueSCSI SD Transfer
+  app. Files copied to the MiSTer are padded to a multiple of 512 bytes.
+
+## Debian
+
+The tested image holds Mac OS 8.5 and BootX, which starts Linux. Set Memory to 124 MB; with 28 MB the kernel stops as
+it starts. In BootX's options turn "Force SCSI ON" off. If the screen stays dark at the graphical login,
+Ctrl + Windows + F1 shows the text console.
 
 ## Keyboard
 
@@ -110,102 +136,81 @@ still runs, without those three.
 |---|---|
 | Alt | Command |
 | Windows | Option |
-| Menu | Power: opens Mac OS's shut-down dialog, or starts a machine that is off |
-| Alt + Menu | NMI: MacsBug, if installed |
-| Ctrl + Alt + Menu | Restart |
+| Menu | Power: the shut-down dialog, or starts the machine after a Shut Down |
+| Alt + Menu | the debugger (MacsBug, if installed) |
+| Ctrl + Alt + Menu | restart |
 
-Alt and Windows can be swapped on the OSD's Input page. Hold Shift during
-startup to start Mac OS with extensions off.
+## The OSD
 
-## Good to know
+| Page | Option | What it does |
+|---|---|---|
+| main | Pri. disk (ID 0), Disk (ID 1) | SCSI hard disks |
+| main | CD-ROM (ID 3) | the CD image: ISO, Toast, CUE/BIN or CHD |
+| main | Floppy disk | a 400K, 800K, 720K or 1440K image, raw or DiskCopy 4.2. Read only, and not remembered |
+| main | Load ROM | another ROM in place of `boot0.rom` for this session |
+| main | Memory | 28 MB (default), 60, 124, 6 or 16 MB. Only sizes that fit your SDRAM module are listed |
+| main | Network interface | None (default), eth0, eth1, wlan0 or tap0 |
+| main | Apply and reset | resets with the new settings |
+| Machine | L2 cache | On (default) or Off |
+| Video | Monitor | see below |
+| Video | Aspect ratio, Scale | original or full screen; normal or integer scaling |
+| Input | Swap Alt/Win keys | swaps Command and Option |
+| Input | Controller | an ADB game controller from the MiSTer's joystick: MouseStick II, Firebird, GamePad or SideWinder |
+| Input | Stick moves pointer | the analog stick moves the mouse pointer |
+| Audio | Use MT32-pi and the options below it | the MT32-pi's synthesizer, ROM and SoundFont |
+| Audio | Audio input | Off (default), Mono or Stereo: the audio-in jack as the Mac's sound input (see What doesn't work) |
+| Advanced | NVRAM image | the 8 KB settings file |
 
-- **Shut Down from the Finder** before loading another core or switching
-  the MiSTer off, as on a real Mac. Disk writes reach the image file about
-  half a second after Mac OS makes them, and a disk that was not shut down
-  is checked at the next start.
-- Settings marked "Changes pending" (Memory, the Machine and Video pages,
-  the controller, the network) take effect at "Apply and reset", or at the
-  power key after a Shut Down. Use "Save settings" on the System page to
-  keep them.
-- The floppy image is not remembered between core loads; the hard disks,
-  the CD and the NVRAM image are.
-- For the 13-inch monitor on a 1080-line display, Scale "V-Integer" gives
-  even lines. For the 16-inch, "Normal" with a sharp scaler filter looks
-  best.
+Settings marked "Changes pending" take effect at Apply and reset.
 
-## Speed
-
-An in-order core at 70 MHz is slower per clock than a real 604, which
-issues several instructions per clock. Speedometer 4.02 on Mac OS 7.6.1:
-
-| | 70 MHz | 100 MHz (OC) | Real 7300/120 |
-|---|---|---|---|
-| CPU (Quadra 605 = 1) | 3.82 | 5.48 | 7.80 |
-| Math | 257 | 370 | 320 |
-| FPU (Quadra 650 = 1) | 5.40 | 7.80 | 14.33 |
-
-On integer work that is about half a real 7300 at 70 MHz. Mac OS's timing (sound, serial, the clock) stays correct at either
-speed.
-
-## Building
-
-Quartus Prime 17.0 (Lite). The project is `MacPPC7300.qpf`. To build both
-release files:
-
-```
-python syn\build.py 70 build70 --seed 3
-python syn\build.py 100 build100 --seed 4
-```
-
-Each copies the project to `Scratch\NAME`, compiles it (about 25 minutes)
-and prints the clocks' timing slack. `--seed N` picks the fitter seed;
-`dual` builds a development bitstream with a CPU speed option in the OSD.
-
-## Tests
-
-The simulation benches use Verilator (run under WSL on Windows). The
-reference models are built from [dingusppc](https://github.com/dingusppc/dingusppc)
-and [MAME](https://github.com/mamedev/mame) checkouts next to this
-repository.
-
-| Command | What it checks |
+| Monitor | Resolutions |
 |---|---|
-| `python verilator\run.py` | the CPU's integer and floating-point units against the vectors recorded on a real 604 |
-| `python verilator\run_core.py` | the CPU pipeline, caches, MMU and exceptions: golden programs, directed tests, random programs in lockstep with dingusppc, the SDRAM controller |
-| `python verilator\run_machine.py` | the whole machine running the ROM in lockstep with dingusppc |
-| `python verilator\run_gui.py` | the whole machine in a window, to watch it start |
-| `python verilator\run_cuda.py` | Cuda's 68HC05 and firmware, instruction by instruction against MAME's 6805 |
-| `python verilator\run_scsi.py` | MESH, its DMA, the disks, the CD-ROM and the floppy |
-| `python verilator\run_escc.py`, `run_enet.py` | the serial port and Ethernet |
-| `python syn\check.py core` | synthesises the CPU alone and reports its size and clock |
+| 16-inch (default) | 832 x 624 |
+| 13-inch | 640 x 480 |
+| 12-inch | 512 x 384 |
+| 17-inch Multiscan | 640 x 480, 832 x 624, 1024 x 768 |
+| 21-inch | 1152 x 870 |
+| 20-inch Multiscan | 640 x 480 to 1152 x 870 |
 
-## Repository layout
+Change a Multiscan's resolution in Mac OS's Monitors control panel.
 
-| Path | Contents |
-|---|---|
-| `MacPPC7300.sv`, `.qsf`, `.sdc`, `files.qip` | the core's top level and Quartus project |
-| `rtl/DSPPC604/` | the CPU |
-| `rtl/machine/` | the 7300's logic board, devices and SDRAM controller |
-| `rtl/machine/MacPPC7300_cudarom.sv` | Cuda's firmware, Apple's 341S0060 |
-| `sys/` | the MiSTer framework, unmodified |
-| `releases/` | the bitstreams |
-| `syn/` | `build.py`, `check.py`, and `mister.py` for working with a MiSTer over the network |
-| `verilator/` | the simulation benches and reference models |
-| `ppctest/` | builds a test disk for a real PowerPC Mac and decodes its results; `ppctest/runs/` holds the golden 604 results |
-| `hwprobe/` | a test disk that measures device behaviour on a real 7300 |
-| `tools/misterdeploy/` | helpers for the MiSTer Remote |
-| `docs/` | design notes: the CPU and machine plans, the sound path, and everything the machine leaves out (`MacPPC7300_stubs.md`) |
+## For developers
 
-## Thanks
+Build with Quartus 17.0. `syn/build.py` makes the two release files (it expects Quartus in its default Windows
+folder):
 
-[dingusppc](https://github.com/dingusppc/dingusppc), the reference this
-machine was checked against; MAME, for Cuda's firmware dump and its 6805
-core; the MiSTer Macintosh Quadra 800 and Mac LC cores, whose CD-ROM, ADB
-controller, MIDI and BlueSCSI Toolbox designs this core shares; Sorgelig's
-SDRAM controller; and the MiSTer framework.
+```bash
+python syn/build.py 70 build70 --seed 3
+```
+
+```bash
+python syn/build.py 100 build100 --seed 4
+```
+
+The results are `Scratch/build70/MacPPC7300_70.rbf` and `Scratch/build100/MacPPC7300_100.rbf`. At 100 MHz, try every
+new build on a board: many don't start.
+
+The Verilator benches are in `verilator/`: the CPU (`run.py`, `run_core.py`), the whole machine (`run_machine.py`,
+`run_gui.py`), Cuda (`run_cuda.py`), SCSI, CD-ROM and floppy (`run_scsi.py`), serial (`run_escc.py`) and Ethernet
+(`run_enet.py`). Some compare the core with [dingusppc](https://github.com/dingusppc/dingusppc) or
+[MAME](https://github.com/mamedev/mame) and need their source code. `run.py` and `run_core.py` also need the results
+recorded on a real 604, and `run_machine.py` and `run_gui.py` a ROM; both go in `ppctest/runs/` and are not in this
+repository. The start of each script says what it checks.
+
+Notes: `docs/MacPPC7300_stubs.md` (what is simplified or missing), `docs/MacPPC7300_plan.md` (the machine),
+`docs/DSPPC604_plan.md` and `docs/fpu_pipe_plan.md` (the CPU), `docs/MacPPC7300_sound.md` (sound). `ppctest/` and
+`hwprobe/` make test disks for a real Power Macintosh.
+
+## Credits
+
+- dingusppc, the reference for the machine.
+- MAME, for the Cuda firmware dump and the 6805 CPU that Cuda was checked against.
+- The MiSTer Macintosh Quadra 800 and Macintosh LC cores, for the CD-ROM, game controller, MIDI and file sharing
+  designs.
+- Sorgelig, for the SDRAM controller this core's is based on, and the MiSTer framework.
 
 ## License
 
-GPL-2.0-or-later, as the MiSTer framework. The data in
-`rtl/machine/MacPPC7300_cudarom.sv` is Apple's Cuda firmware as MAME's romset
-has it; it is not covered by that license.
+The core's own code is GPL v2 or later (`LICENSE`). The SDRAM controller is adapted from GPL v3 or later code, and some
+files of the MiSTer framework (`sys/`) are GPL v3 or later. Apple's Cuda firmware, in
+`rtl/machine/MacPPC7300_cudarom.sv`, is not covered by these licenses. Apple's ROM is not part of this repository.
