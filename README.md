@@ -10,7 +10,7 @@ The Apple Power Macintosh 7300, a PowerPC 604 Macintosh from 1997, on the MiSTer
 | CPU | PowerPC 604 compatible, 70 or 100 MHz, with FPU and MMU |
 | CPU caches | 64 KB instruction, 16 KB data (a real 604 has 16 KB of each) |
 | L2 cache | 128 KB (a real 7300 has 256 KB) |
-| Memory | 6, 16, 28, 60 or 124 MB, depending on the SDRAM module |
+| Memory | 16, 28, 60 or 124 MB: up to the SDRAM module's size less 4 MB, which hold the ROM |
 | Chipset | Hammerhead (memory), Bandit (PCI), Grand Central (I/O, DMA, interrupts) |
 | Video | Apple's built-in Control video, 4 MB of VRAM, up to 1152 x 870, 256 colours to millions |
 | SCSI | MESH: two hard disks (IDs 0 and 1) and a CD-ROM (ID 3) with CD audio |
@@ -84,7 +84,8 @@ The core also needs Apple's ROM, which is not included here:
 3. Put disk images (`.hda` or `.vhd`), CD images and floppy images in `games/MacPPC7300/`. A hard disk image must be
    of the whole disk, with an Apple partition map, as BlueSCSI uses.
 4. Start the core, choose the disk under Pri. disk (ID 0) and set Memory. 124 MB needs a 128 MB SDRAM module, 60 MB
-   needs 64 MB or more.
+   needs 64 MB or more. The OSD lists every size on every module: one that is too big gives the largest that fits
+   (60 MB on a 64 MB module, 28 MB on a 32 MB one), though the OSD still shows the size you chose.
 5. Apply and reset.
 
 The CD-ROM drive, Ethernet and file sharing need MiSTer's main program from 2026-10-10 or later. Run your updater if
@@ -148,7 +149,7 @@ Ctrl + Windows + F1 shows the text console.
 | main | CD-ROM (ID 3) | the CD image: ISO, Toast, CUE/BIN or CHD |
 | main | Floppy disk | a 400K, 800K, 720K or 1440K image, raw or DiskCopy 4.2. Read only, and not remembered |
 | main | Load ROM | another ROM in place of `boot0.rom` for this session |
-| main | Memory | 28 MB (default), 60, 124, 6 or 16 MB. Only sizes that fit your SDRAM module are listed |
+| main | Memory | 28 MB (default), 60, 124 or 16 MB. A size too big for your SDRAM module gives the largest that fits |
 | main | Network interface | None (default), eth0, eth1, wlan0 or tap0 |
 | main | Apply and reset | resets with the new settings |
 | Machine | L2 cache | On (default) or Off |
@@ -162,6 +163,11 @@ Ctrl + Windows + F1 shows the text console.
 | Advanced | NVRAM image | the 8 KB settings file |
 
 Settings marked "Changes pending" take effect at Apply and reset.
+
+An MGL can set the memory with `<option name="Memory" value="60MB"/>`. The sizes are written as the OSD shows them.
+
+The 6 MB option of the 2026-11-13 files and older is gone. If you saved 6 or 16 MB with them, choose Memory again: you
+may get another size (never a smaller one). Saved 28, 60 and 124 MB settings keep their meaning.
 
 | Monitor | Resolutions |
 |---|---|
@@ -191,8 +197,8 @@ The results are `Scratch/build70/MacPPC7300_70.rbf` and `Scratch/build100/MacPPC
 new build on a board: many don't start.
 
 The Verilator benches are in `verilator/`: the CPU (`run.py`, `run_core.py`), the whole machine (`run_machine.py`,
-`run_gui.py`), Cuda (`run_cuda.py`), SCSI, CD-ROM and floppy (`run_scsi.py`), serial (`run_escc.py`) and Ethernet
-(`run_enet.py`). Some compare the core with [dingusppc](https://github.com/dingusppc/dingusppc) or
+`run_gui.py`), Cuda (`run_cuda.py`), the Memory option (`run_ram.py`), SCSI, CD-ROM and floppy (`run_scsi.py`),
+serial (`run_escc.py`) and Ethernet (`run_enet.py`). Some compare the core with [dingusppc](https://github.com/dingusppc/dingusppc) or
 [MAME](https://github.com/mamedev/mame) and need their source code. `run.py` and `run_core.py` also need the results
 recorded on a real 604, and `run_machine.py` and `run_gui.py` a ROM; both go in `ppctest/runs/` and are not in this
 repository. The start of each script says what it checks.

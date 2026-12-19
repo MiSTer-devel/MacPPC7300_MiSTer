@@ -112,8 +112,7 @@ wire [1:0] ar = cfg[122:121];            // the aspect ratio (video_freak, below
 // The OSD follows the computer cores' standard (hp9000-715_MiSTer docs/osd-standard.md):
 // media, Memory and Network interface on the top page, then the pages P1 Machine, P2
 // Video, P3 Input, P4 Audio, P5 Advanced; a setting waits for "Apply and reset" (Input's
-// and the MT32-pi's act at once), and "Changes pending" shows meanwhile (menu mask bit 0;
-// bit 1 a 64 MB board or larger, bit 2 a 128 MB board).
+// and the MT32-pi's act at once), and "Changes pending" shows meanwhile (menu mask bit 0).
 `include "build_id.v"
 localparam CONF_STR = {
 	"MacPPC7300;UART115200:57600:38400:19200:9600,MIDI;",
@@ -131,11 +130,13 @@ localparam CONF_STR = {
 	"S6,DSKIMGIMA,Floppy disk;",
 	"F1,ROM,Load ROM;",
 	"-;",
-	// the RAM sizes the board holds besides the ROM, 28 MB (any board's) the default
-	// (status[3:1] was the list before 2026-10-15; until 2026-10-21 28, 6, 16, 60, 124)
-	"H1O[7:5],Memory,28MB,6MB,16MB;",
-	"h1H2O[7:5],Memory,28MB,60MB,6MB,16MB;",
-	"h2O[7:5],Memory,28MB,60MB,124MB,6MB,16MB;",
+	// one list for every board, so a saved position means one size and an MGL's
+	// <option name="Memory"> finds one match (Main ignores the hide flags); 28 MB (any
+	// board's) the default, a size the board cannot hold cut to its largest (ram_opt).
+	// 28, 60 and 124 are where the 128 MB boards' list had them, so those settings keep
+	// their meaning (status[3:1] was the list before 2026-10-15; until 2026-10-21 28, 6,
+	// 16, 60, 124; then a list per board size, 6 MB in each until 2026-12-19)
+	"O[7:5],Memory,28MB,60MB,124MB,16MB;",
 	// the values in the order Main's ring bridge reads (support/mac/mac_eth.cpp: 0 off)
 	"O[19:17],Network interface,None,eth0,eth1,wlan0,tap0;",
 	"-;",
@@ -192,7 +193,8 @@ localparam CONF_STR = {
 	"MT32-pi: MT-32 v2,",
 	"MT32-pi: CM-32L,",
 	"MT32-pi: Unknown mode;",
-	// 1 since 2026-10-21: the Memory list reordered
+	// 1 since 2026-10-21: the Memory list reordered (still 1 with the one list for every
+	// board: a new version would drop every saved setting, 60 and 124 MB among them)
 	"v,1;",
 	"V,v",`BUILD_DATE
 };
@@ -344,7 +346,7 @@ hps_io #(.CONF_STR(CONF_STR), .VDNUM(VDNUM), .BLKSZ(2)) hps_io
 	.forced_scandoubler(forced_scandoubler),
 	.buttons(buttons),
 	.status(status),
-	.status_menumask({13'd0, sdram_mod == 2'd3, sdram_mod[1], cfg_pending}),
+	.status_menumask({15'd0, cfg_pending}),
 	.sdram_sz(sdram_sz),
 	.ps2_key(ps2_key),
 	.ps2_mouse(ps2_mouse),
@@ -400,18 +402,17 @@ end
 
 // the OSD's RAM size, taken at the next reset (ram_mb): by default 28 MB, which every
 // board holds (the user's choice, 2026-10-15); a size the board cannot hold beside the
-// ROM (a setting from a larger board) is the board's largest
+// ROM (the OSD lists them all, and still shows the one chosen) is the board's largest
 reg  [7:0] ram_opt;
 wire [7:0] ram_max = sdram_mod == 2'd3 ? 8'd124 : sdram_mod == 2'd2 ? 8'd60 : 8'd28;
 reg  [7:0] ram_sel;
 always @(*) begin
-	// each board's list (CONF_STR): the default, the larger sizes it holds, then 6 and 16 MB
-	case ({sdram_mod, status[7:5]})
-		{2'd3, 3'd1}, {2'd2, 3'd1}: ram_sel = 8'd60;
-		{2'd3, 3'd2}:               ram_sel = 8'd124;
-		{2'd3, 3'd3}, {2'd2, 3'd2}, {2'd1, 3'd1}, {2'd0, 3'd1}: ram_sel = 8'd6;
-		{2'd3, 3'd4}, {2'd2, 3'd3}, {2'd1, 3'd2}, {2'd0, 3'd2}: ram_sel = 8'd16;
-		default:                    ram_sel = 8'd28;
+	// the list in CONF_STR, the same on every board (verilator/run_ram.py checks the two)
+	case (status[7:5])
+		3'd1:    ram_sel = 8'd60;
+		3'd2:    ram_sel = 8'd124;
+		3'd3:    ram_sel = 8'd16;
+		default: ram_sel = 8'd28;           // 0, and past the list, where the OSD shows its first
 	endcase
 end
 always @(posedge clk_mem) ram_opt <= ram_sel > ram_max ? ram_max : ram_sel;
