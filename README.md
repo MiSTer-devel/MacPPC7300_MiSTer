@@ -70,7 +70,11 @@ In `releases/`:
 | File | What it is |
 |---|---|
 | `MacPPC7300_<date>.rbf` | the core, CPU at 70 MHz. Use this one if unsure |
-| `MacPPC7300_OC_<date>.rbf` | the same core, CPU at 100 MHz (see below) |
+| `MacPPC7300OC_<date>.rbf` | the same core, CPU at 100 MHz (see below) |
+
+An MGL with `<rbf>_Computer/MacPPC7300</rbf>` loads the newest 70 MHz file, and one with
+`<rbf>_Computer/MacPPC7300OC</rbf>` the newest 100 MHz one. The 100 MHz files were named `MacPPC7300_OC_<date>.rbf` until
+2026-11-13. Delete or rename any you still have: with one in the same folder, the first MGL loads it instead.
 
 The core also needs Apple's ROM, which is not included here:
 
@@ -202,7 +206,7 @@ The source and fitter seed each release file was built from:
 | Release file | CPU | Seed | Source commit | CPU clock slack | SHA-1 |
 |---|---|---|---|---|---|
 | `MacPPC7300_20261220.rbf` | 70 MHz | 1 | 586c29e | -2.521 ns | `35174e05b0106b30c0aed96437b14f3e436e9fe8` |
-| `MacPPC7300_OC_20261220.rbf` | 100 MHz | 23 | 586c29e | -6.065 ns | `8aeee8a679b79e486422258a7c04748560f97eb8` |
+| `MacPPC7300OC_20261220.rbf` | 100 MHz | 23 | 586c29e | -6.065 ns | `8aeee8a679b79e486422258a7c04748560f97eb8` |
 | `MacPPC7300_20261113.rbf` | 70 MHz | 3 | 714002d | -2.504 ns | `90dc7a49f30bcbb4ce8aa6bde0342f1f1f31590a` |
 | `MacPPC7300_OC_20261113.rbf` | 100 MHz | 4 | 714002d | -7.383 ns | `a6b90e2d444f148d5cda18d558881409a9ccc2e9` |
 

@@ -62,7 +62,7 @@ Color QuickDraw: not run on seed 23. The real 7300: 8-bit 3.379 s (3.136), 16-bi
 ## The 100 MHz seeds (commit 586c29e, built 2026-12-19 and 20)
 
 Slack is the CPU clock's worst setup slack. "Starts" is loads that reached the Mac's grey screen, on the same
-SuperStation One. Seed 23 is the release file `MacPPC7300_OC_20261220.rbf`; the README's "For developers" lists the seed
+SuperStation One. Seed 23 is the release file `MacPPC7300OC_20261220.rbf`; the README's "For developers" lists the seed
 of every release file. The 70 MHz release, `MacPPC7300_20261220.rbf`, is seed 1 (-2.521 ns; seed 3 gave -3.935), not
 benchmarked.
 
