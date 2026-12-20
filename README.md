@@ -35,8 +35,9 @@ Each system was started from a disk image with it already installed.
 | Mac OS 9.1 | boot from disk, Shut Down, Ethernet, PPP |
 | Debian 7.11 (PowerPC) | boot from disk through BootX, text console, graphical login, Ethernet. Needs 124 MB |
 
-These tests were done with the October 2026 builds. The current files (2026-11-13) add audio input and were only
-checked by starting Mac OS to the Finder.
+These tests were done with the October 2026 builds. The current files (2026-12-20) were checked with Mac OS 7.6.1 only:
+the 70 MHz file by starting it, the 100 MHz file by starting it four times and running two benchmarks
+(`docs/MacPPC7300_benchmarks.md`).
 
 ## What doesn't work
 
@@ -186,15 +187,28 @@ Build with Quartus 17.0. `syn/build.py` makes the two release files (it expects 
 folder):
 
 ```bash
-python syn/build.py 70 build70 --seed 3
+python syn/build.py 70 build70 --seed 1
 ```
 
 ```bash
-python syn/build.py 100 build100 --seed 4
+python syn/build.py 100 build100 --seed 23
 ```
 
 The results are `Scratch/build70/MacPPC7300_70.rbf` and `Scratch/build100/MacPPC7300_100.rbf`. At 100 MHz, try every
 new build on a board: many don't start.
+
+The source and fitter seed each release file was built from:
+
+| Release file | CPU | Seed | Source commit | CPU clock slack | SHA-1 |
+|---|---|---|---|---|---|
+| `MacPPC7300_20261220.rbf` | 70 MHz | 1 | 586c29e | -2.521 ns | `35174e05b0106b30c0aed96437b14f3e436e9fe8` |
+| `MacPPC7300_OC_20261220.rbf` | 100 MHz | 23 | 586c29e | -6.065 ns | `8aeee8a679b79e486422258a7c04748560f97eb8` |
+| `MacPPC7300_20261113.rbf` | 70 MHz | 3 | 714002d | -2.504 ns | `90dc7a49f30bcbb4ce8aa6bde0342f1f1f31590a` |
+| `MacPPC7300_OC_20261113.rbf` | 100 MHz | 4 | 714002d | -7.383 ns | `a6b90e2d444f148d5cda18d558881409a9ccc2e9` |
+
+A seed belongs to its source: after any change, the same seed gives another layout. The build date is compiled in too,
+so a rebuild on another day may differ from the release file. `docs/MacPPC7300_benchmarks.md` has the scores and the
+other 100 MHz seeds tried.
 
 The Verilator benches are in `verilator/`: the CPU (`run.py`, `run_core.py`), the whole machine (`run_machine.py`,
 `run_gui.py`), Cuda (`run_cuda.py`), the Memory option (`run_ram.py`), SCSI, CD-ROM and floppy (`run_scsi.py`),

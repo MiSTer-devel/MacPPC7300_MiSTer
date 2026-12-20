@@ -12,7 +12,7 @@ or 124 MB (sdram_mod 0 to 3), and 28 MB for a value with no label.
 
 Also checked: one Memory line, with no hide flag (Main's MGL options skip a
 name found twice, hidden or not); its order, which saved settings rely on; and
-syn/mister.py's copy of the positions (its cfg --ram).
+syn/mister.py's copy of the positions (its cfg --ram) and of the .cfg's name.
 
 Runs from Windows (through WSL) or directly under Linux. A few seconds.
 """
@@ -78,6 +78,12 @@ def main():
     if tool != {mb: i for i, mb in enumerate(sizes)}:
         print("FAIL: syn/mister.py's RAM_OPTION is %s, not the list's positions" % tool)
         bad += 1
+
+    ver = re.search(r'^\s*"v,(\d+);"', text, re.M)
+    with open(os.path.join(HERE, "..", "syn", "mister.py")) as fh:
+        if not ver or "MacPPC7300_v%s.CFG" % ver.group(1) not in fh.read():
+            print("FAIL: syn/mister.py does not write the .cfg of CONF_STR's version")
+            bad += 1
 
     m = re.search(r"^reg\s+\[7:0\] ram_opt;.*?^always @\(posedge clk_mem\) ram_opt <=[^\n]*", text, re.M | re.S)
     if not m:
