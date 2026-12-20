@@ -24,7 +24,7 @@ to the card and the core's UART.
     python syn\\mister.py cfg [--ram MB] [--monitor 16|13|12|17|21|20]
                               [--joy none|mousestick|firebird|gamepad|sidewinder] [--ptr]
                               [--eth] [--net eth0|eth1|wlan0|tap0] [--trace-mesh] [--l2 on|off]
-                                                 writes config/MacPPC7300.CFG (--eth or --net: Ethernet
+                                                 writes config/MacPPC7300_v1.CFG (--eth or --net: Ethernet
                                                  on, eth0 unless --net; --trace-mesh: the trace
                                                  also takes MESH's accesses and interrupt;
                                                  no OSD entry; --l2: the L2 cache, on unless off)
@@ -86,7 +86,8 @@ import urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 CORE = "/media/fat/_Unstable/MacPPC7300.rbf"
-RAM_OPTION = {28: 0, 6: 1, 16: 2, 60: 3, 124: 4}                         # MacPPC7300.sv: O[7:5]
+CONFIG = "/media/fat/config/MacPPC7300_v1.CFG"                          # the Main adds _v and MacPPC7300.sv's "v,1"
+RAM_OPTION = {28: 0, 60: 1, 124: 2, 16: 3}                               # MacPPC7300.sv: O[7:5]
 MONITOR_OPTION = {16: 0, 13: 1, 12: 2, 17: 3, 21: 4, 20: 5}              # MacPPC7300.sv: O[32:30]
 
 # a reader of the UART left from an earlier command would take part of what
@@ -230,7 +231,7 @@ def main():
             if a[i] == "--monitor":
                 monitor = int(a[i + 1])
         if ram not in RAM_OPTION or monitor not in MONITOR_OPTION:
-            sys.exit("--ram one of %s (the board's own list caps it), --monitor one of %s"
+            sys.exit("--ram one of %s (cut to the board's largest), --monitor one of %s"
                      % (sorted(RAM_OPTION), sorted(MONITOR_OPTION)))
         nets = ["eth0", "eth1", "wlan0", "tap0"]                                # MacPPC7300.sv: O[19:17], 0 off
         net = a[a.index("--net") + 1] if "--net" in a else "eth0"
@@ -244,7 +245,7 @@ def main():
                   | (("--ptr" in a) << 14) | (eth << 17) | (("--trace-mesh" in a) << 29)
                   | (MONITOR_OPTION[monitor] << 30))
         data = "".join("\\x%02x" % ((status >> (8 * i)) & 0xFF) for i in range(16))
-        return ssh("printf '%s' > /media/fat/config/MacPPC7300.CFG && xxd /media/fat/config/MacPPC7300.CFG" % data)
+        return ssh("printf '%s' > %s && xxd %s" % (data, CONFIG, CONFIG))
     if cmd == "load":
         api("POST", "/api/launch", {"path": CORE[len("/media/fat/"):]})
         return 0
